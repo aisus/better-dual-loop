@@ -42,6 +42,7 @@ Details:
 
 | Change | Stock | Patched |
 |---|---|---|
+| **Drums keep their beat** | With the drums playing and the other loop stopped, recording a loop or playing a stopped one restarts the drums at the press (with DETECT, at your first note). They jump by however far that was from the beat, so you and the loop end up early or late against them. | The drums keep their beat. The loop starts on the nearest beat: a press just after a beat starts it on that beat, a press just before one waits for it. The drum pattern starts its first bar there, as before. In every REC MODE. |
 | **Red delete screen** | The memory slot's delete confirmation looks like the save one, so a SAVE held too long is easily confirmed as a delete. | The delete confirmation is red. |
 | **Drum patterns** | Stock drum patterns. | Patterns put on the pedal with the page replace the stock ones (see [Drum patterns](#drum-patterns)). |
 | **A+B mode: recording start** | A loop recorded while the other plays, pressed slightly late (in the first beat of the bar), plays one bar off against the other loop. | The new loop plays where it was recorded. |
@@ -79,6 +80,7 @@ The page runs the patch (`patch/`) on your file:
    - Saving a memory slot: each loop's drum on/off from its own settings, not from the drums playing (SPLIT: INHERIT DRUMS in A/B mode, or DRUMS ON STOP).
    - Footswitches 1 and 2 in A+B mode, and the footswitch LEDs (SYNC: FS PER LOOP).
    - Recordings starting at a bar line or, in A/B mode, at once: sets the first beat, the active loop and its drums (always on).
+   - Starting a loop while the other is stopped, with the drums playing (REC, PRE-BEAT's count-in, DETECT's first note, PLAY in either mode, CTRL): keeps the drum clock running and starts the loop and the drum pattern's first bar on the nearest beat, the loop's ring and LED blinking while it waits (always on).
    - Every start: reads `NML-3DLS/DRUM/PATTERNS.BIN`, checks each pattern and writes `STATUS.TXT` next to it. The drum clock then takes a pattern from the file over the stock one.
    - The memory slot dialog's colours: red for delete.
 3. It adds our pictures (`images/`) for the MODS tile and page, and stacks the release lines under the NUX logo on the boot screen.

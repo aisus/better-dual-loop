@@ -3,6 +3,13 @@
 Releases are named after the official firmware they apply to: `V2.2.0-MOD1.0` is mod release
 1.0 for NUX firmware V2.2.0.
 
+## V2.2.0-MOD1.4 (2026-12-02)
+
+- Fixes an official firmware issue ([#6](https://github.com/aisus/better-dual-loop/issues/6)):
+  with the drums playing, recording a loop or playing a stopped one restarted the drums at the
+  press, so the loop sounded early or late against them. The drums now keep their beat, and the
+  loop starts on the nearest beat, in every REC MODE. Always on.
+
 ## V2.2.0-MOD1.3 (2026-11-27)
 
 - Custom drum patterns: the Drum patterns page replaces any of the pedal's 672 drum

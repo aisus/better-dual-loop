@@ -16,6 +16,7 @@ export const codeChanges = (mods) => [
   ...SYNC_REC_START(mods),
   ...SPLIT_REC_START(mods),
   ...DRUM_PATTERNS(mods),
+  ...DRUM_GRID(mods),
   ...BOOT_SCREEN,
 ];
 
@@ -127,6 +128,45 @@ const SPLIT_REC_START = (mods) => [
 const DRUM_PATTERNS = (mods) => [
   [0x2080, bl(0x2080, mods.mods_boot_end), "end of the boot: through ours, which read the drum patterns file"],
   [0xa256, bl(0xa256, mods.mods_part_load), "drum clock, a part loads: through ours (the user's part)"],
+];
+
+// --- The drums keep their beat (always on) --------------------------------------------------------
+// With no other loop playing or recording, REC (INSTANT) and PLAY restarted the drums' bar at the
+// press. Ours decide there whether the drums keep running instead; the drum clock calls ours at
+// each bar line, where a waiting loop starts and the drum part goes back to its first bar.
+const DRUM_GRID = (mods) => [
+  [
+    0x100f8,
+    [...bw(0x100f8, mods.mods_rec_arm), ...nops(1)],
+    "REC, no other loop playing: the drum restart through ours",
+  ],
+  [
+    0xf28a,
+    [...bw(0xf28a, mods.mods_detect), ...nops(1)],
+    "DETECT, the first note, no other loop playing: the drum restart through ours",
+  ],
+  [0x105fa, bw(0x105fa, mods.mods_play_alone), "PLAY, no other loop playing: ours first (joins the drums)"],
+  [0x10636, bw(0x10636, mods.mods_play_wait), "PLAY, no other loop playing, read ahead: the drum restart through ours"],
+  [
+    0x3650,
+    bw(0x3650, mods.mods_split_play),
+    "A/B SPLIT footswitch, a loop starts alone: through PLAY (ours) if the drums keep their beat",
+  ],
+  [0x11960, bw(0x11960, mods.mods_event_play), "A/B SPLIT, the other press starting a loop alone: the same"],
+  [
+    0x90fe,
+    bw(0x90fe, mods.mods_ctrl_play),
+    "CTRL in A+B SYNC starting both loops: through PLAY (ours) if the drums keep their beat",
+  ],
+  [0x4f58, bl(0x4f58, mods.mods_loop_display), "main screen, loop 1's ring: through ours (a waiting loop blinks)"],
+  [0x4f5e, bl(0x4f5e, mods.mods_loop_display), "main screen, loop 2's ring: through ours"],
+  [0xa11e, bl(0xa11e, mods.mods_beat), "drum clock at the end of a beat: the beat it counts on from, from ours"],
+  // movs r4,#0; strb.w r4,[r7,#39] (the beat back to 0, as the firmware's code did through r0); bl ours
+  [
+    0xa134,
+    [0x00, 0x24, 0x87, 0xf8, 0x27, 0x40, ...bl(0xa13a, mods.mods_bar_line)],
+    "drum clock at a bar line: ours first",
+  ],
 ];
 
 // --- Boot screen -----------------------------------------------------------------------------------
