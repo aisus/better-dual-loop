@@ -48,13 +48,18 @@ static uint32_t colour(unsigned t)
     return flags & FW_TRACK_DUBBING ? YELLOW : GREEN;
 }
 
-/* Wherever the firmware updates the footswitch LEDs. */
+/* Wherever the firmware updates the footswitch LEDs (also on every screen tick). A loop waiting for
+   its bar line to start (drum_grid.c) blinks green on its footswitch: in A+B SYNC without the row
+   footswitch 1's LED shows the loop selected. */
 void mods_leds(void)
 {
-    if (fw_loop_mode != FW_LOOP_SYNC || !mods_on(MODS_SYNC_FS_PER_LOOP)) {
+    bool per_loop = fw_loop_mode != FW_LOOP_SYNC || mods_on(MODS_SYNC_FS_PER_LOOP);
+    if (fw_loop_mode != FW_LOOP_SYNC || !mods_on(MODS_SYNC_FS_PER_LOOP))
         fw_leds();
-        return;
-    }
+    else
+        for (unsigned t = 0; t < FW_TRACKS; t++)
+            fw_set_led(FW_LED_1 + t, colour(t));
     for (unsigned t = 0; t < FW_TRACKS; t++)
-        fw_set_led(FW_LED_1 + t, colour(t));
+        if (drum_grid_play_waiting(t) && (per_loop || t == fw_settings_page.sync_track))
+            fw_set_led(FW_LED_1 + (per_loop ? t : 0), fw_led_blink & 1 ? GREEN : 0);
 }

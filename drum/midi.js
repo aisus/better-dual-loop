@@ -212,6 +212,8 @@ export function writeMidi(part) {
   const end = part.beats * TICKS;
   const timed = [];
   for (const e of part.events) {
+    // (A note outside the part would need a negative delta time, which varint can't write.)
+    if (!(e.tick >= 0 && e.tick < end)) throw new Error(`a note at tick ${e.tick}, outside the part (0-${end - 1})`);
     timed.push([e.tick, 1, [0x99, e.note, e.vel]]);
     timed.push([Math.min(e.tick + TICKS / 4, end), 0, [0x89, e.note, 0]]);
   }

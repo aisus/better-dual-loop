@@ -35,10 +35,16 @@ fw_drum_save_track = 0x00009F71;
 fw_drum_load_track = 0x00009F03;
 fw_slot_load_track = 0x0000B379;
 fw_drum_flags = 0x2000EE20;
+fw_drum_clock = 0x2000EE40;
+fw_drum_part_state = 0x2000F4A8;
+fw_midi_clock = 0x20002F60;
+fw_count_in = 0x20005C5C;
 fw_drum_records = 0x2000EE5C;
 fw_tracks = 0x2000B2A8;
 fw_memory_slot = 0x20279168;
 fw_loop_mode = 0x20002F10;
+fw_track_play = 0x000105B5;
+fw_critical_enter = 0x0001A349;
 fw_critical_exit = 0x0001A365;
 
 /* Footswitches and their LEDs */
@@ -48,6 +54,11 @@ fw_leds = 0x00004CC9;
 fw_set_led = 0x0001D04D;
 fw_looper_state = 0x20002F14;
 fw_led_blink = 0x2000F6C4;
+
+/* The main screen's loops */
+fw_loop_display = 0x000048D1;
+fw_loop_draw = 0x0000266D;
+fw_loop_shown_changed = 0x0000485F;
 
 /* Pictures */
 fw_res_group = 0x0000B775;
@@ -74,3 +85,21 @@ fw_boot_end = 0x0000C771;
 /* Memory */
 memcpy = 0x0001A3B9;
 fw_zero = 0x0001D0D1;
+
+/* Places in the firmware's code our assembly goes on at (drum_grid.c; Thumb: address + 1) */
+fw_rec_arm_restart = 0x000100FF;
+fw_rec_arm_wait = 0x0001014D;
+fw_rec_arm_held = 0x0001016B;
+fw_detect_restart = 0x0000F291;
+fw_detect_external = 0x0000F2CB;
+fw_detect_started = 0x0000F317;
+fw_play_alone_prefetch = 0x000105FF;
+fw_play_alone_restart = 0x0001063B;
+fw_play_join = 0x000106F7;
+fw_play_end = 0x00010467;
+fw_split_play_go = 0x00003655;
+fw_split_play_end = 0x000036ED;
+fw_event_play_go = 0x00011965;
+fw_event_play_end = 0x000119C9;
+fw_ctrl_play_go = 0x00009103;
+fw_ctrl_play_end = 0x000093F5;

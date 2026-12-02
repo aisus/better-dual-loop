@@ -205,6 +205,13 @@ test("a part written as MIDI reads back as the same part", () => {
   assert.deepEqual(partFromMidi(midi, { meter: 3, kit: 6, tempo: 96 }).part, part);
 });
 
+test("writeMidi: a note outside the part is refused, not written", () => {
+  const part = (tick) => ({ tempo: 100, meter: 4, beats: 4, kit: 1, events: [{ tick, note: 36, vel: 100 }] });
+  assert.equal(readMidi(writeMidi(part(479))).notes.length, 1);
+  assert.throws(() => writeMidi(part(480)), /tick 480, outside the part \(0-479\)/);
+  assert.throws(() => writeMidi(part(-1)), /outside the part/);
+});
+
 test("the drum map: every note plays in every kit, and kits 1-9 have no other sound", () => {
   const map = DRUM_MAP.flat().map(([note]) => note);
   for (let kit = 0; kit < 10; kit++) {
@@ -221,7 +228,7 @@ test("the drum map: every note plays in every kit, and kits 1-9 have no other so
 test("a clip with notes outside General MIDI's drums gets a warning", () => {
   const clip = (...notes) => {
     const events = notes.map((note, i) => ({ tick: i * 120, note, vel: 100 }));
-    return readMidi(writeMidi({ tempo: 100, meter: 4, beats: 4, kit: 1, events }));
+    return readMidi(writeMidi({ tempo: 100, meter: 4, beats: 8, kit: 1, events }));
   };
   const warnings = (...notes) => partFromMidi(clip(...notes), { meter: 4, kit: 1, tempo: 100 }).warnings;
   assert.match(warnings(36, 33, 23)[0], /General MIDI/);

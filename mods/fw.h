@@ -89,7 +89,8 @@ extern uint8_t fw_main_screen[];
 #define FW_TRACKS 2
 
 typedef struct {
-    uint8_t _0[8];
+    uint8_t _0[4];
+    uint32_t beat_len;                          /* the tempo: audio blocks per beat (low half) */
     uint16_t pattern;                           /* drum set (low byte) and groove (high byte) */
     uint8_t _1[5];
     uint8_t on;                                 /* the drums play with this loop */
@@ -107,21 +108,51 @@ typedef struct {
     uint32_t length;                            /* beats */
     uint8_t _4[0x4E8 - 0x4E4];
     uint32_t flags;
-    uint8_t _5[0x50C - 0x4EC];
+    uint8_t _5[0x4F0 - 0x4EC];
+    uint32_t ring_size;                         /* the input ring, recording all the time (samples) */
+    uint32_t ring_write;                        /* where the next audio block goes */
+    uint8_t _5a[0x500 - 0x4F8];
+    uint32_t ring_bar;                          /* where the last bar line's block ended */
+    uint8_t _5b[0x50C - 0x504];
     uint32_t rec_start;                         /* A+B SYNC: the beat a new recording starts on */
-    uint8_t _6[0x518 - 0x510];
+    uint32_t rec_offset;                        /* samples into the beat at the recording's start */
+    uint8_t _6[0x518 - 0x514];
     uint32_t rec_samples;                       /* samples recorded */
-    uint8_t _7[0x538 - 0x51C];
+    uint8_t _7[0x524 - 0x51C];
+    uint8_t stream;                             /* the audio's reading: 1 starts it with the loop */
+    uint8_t _8[0x538 - 0x525];
 } fw_track;
 _Static_assert(sizeof(fw_track) == 0x538, "fw_track: one loop, as the firmware's");
 
 #define FW_TRACK_RECORDING 0x01                 /* fw_track flags */
+#define FW_TRACK_REC_HELD 0x04                  /* recording, held (PRE-BEAT's count-in) */
 #define FW_TRACK_REC_ENDING 0x08                /* recording, to end at the next bar */
+#define FW_TRACK_REC_AT_BAR 0x20                /* recording, to start at the next bar line */
 #define FW_TRACK_PLAYING 0x100
+#define FW_TRACK_STARTING 0x200                 /* playing from the next audio block on */
+#define FW_TRACK_START_CLEARS 0x1000            /* a start clears it, as the firmware's */
 #define FW_TRACK_DUBBING 0x10000
 enum { FW_LOOP_SYNC = 0, FW_LOOP_SPLIT = 1, FW_LOOP_GIG = 2 };   /* fw_loop_mode: A+B SYNC, A/B SPLIT, GIG */
 #define FW_DRUMS_ON 0x01                        /* fw_drum_flags: playing */
 #define FW_DRUMS_AUDIBLE 0x40                   /* heard (both bits: the drums sound) */
+
+/* The drums' clock, counted in audio blocks of 8 samples. */
+typedef struct {
+    uint16_t beat_len_next;                     /* the beat length from the next beat on */
+    uint16_t beat_len;                          /* blocks per beat */
+    uint16_t pos;                               /* blocks into the beat */
+    int8_t beats;                               /* beats per bar */
+    int8_t beat;                                /* the beat in the bar, from 0 */
+} fw_drum_clock_t;
+
+/* The drum part playing. */
+typedef struct {
+    uint8_t _0[0x12];
+    uint8_t flags;
+} fw_drum_part_state_t;
+
+#define FW_PART_RELOAD 0x01                     /* the part is read again (PRE-BEAT: its count-in) */
+#define FW_PART_FIRST_BAR 0x02                  /* the part goes on from its first bar, same beat */
 
 void fw_drum_silence_voices(void);              /* cuts the drum sounds playing */
 void fw_drum_save_track(unsigned t);            /* saves the drums' state to loop t's record */
@@ -129,10 +160,16 @@ void fw_drum_load_track(unsigned t);            /* loop t's record into the drum
 /* Restores loop t's drum record (and its audio's place) from memory slot `slot`; r2, r3 passed on. */
 uint64_t fw_slot_load_track(int slot, unsigned t, uint32_t r2, uint32_t r3);
 extern volatile uint32_t fw_drum_flags;
+extern volatile fw_drum_clock_t fw_drum_clock;
+extern volatile fw_drum_part_state_t fw_drum_part_state;
+extern volatile uint8_t fw_midi_clock;          /* an external MIDI clock's port (0-2), 0xFF none */
+extern volatile uint8_t fw_count_in;            /* PRE-BEAT: bar lines until its recording starts */
 extern volatile fw_drum_record fw_drum_records[FW_TRACKS];
 extern volatile fw_track fw_tracks[FW_TRACKS];
 extern volatile int16_t fw_memory_slot;         /* the memory slot loaded */
 extern volatile uint8_t fw_loop_mode;           /* FW_LOOP_* */
+void fw_track_play(unsigned t);                 /* PLAY: starts loop t, reading its audio ahead first */
+void fw_critical_enter(void);                   /* starts a critical section (nested) */
 void fw_critical_exit(void);                    /* ends a critical section (nested) */
 
 static inline unsigned fw_track_index(volatile fw_track *t)
@@ -151,6 +188,32 @@ extern volatile uint8_t fw_led_blink;           /* bit 0: the blink phase */
 
 #define FW_LED_1 0x11                           /* footswitch 1's LED, 0x12 footswitch 2's */
 #define FW_SWITCH_PENDING 0x100                 /* fw_looper_state: A/B SPLIT, the other loop is next */
+
+/* --- The main screen's loops ---------------------------------------------------------------------- */
+
+/* What the main screen shows of a loop, as a message for the UI task (fw_ui_post, its size). */
+typedef struct {
+    void (*draw)(void);                         /* fw_loop_draw */
+    uint8_t which;                              /* FW_LOOP_SHOWN + the loop */
+    uint8_t _0[3];
+    int16_t ring;                               /* the ring's arc, 0-360 degrees (+1) */
+    uint16_t back, colour;                      /* RGB565 */
+    uint8_t state;                              /* FW_SHOWN_*; 0x7F hidden (a blink's off phase) */
+    uint8_t _1[9];
+} fw_loop_shown;
+_Static_assert(sizeof(fw_loop_shown) == 0x18, "fw_loop_shown: the firmware's message");
+
+#define FW_LOOP_SHOWN 4                         /* which: loop 1, 5 loop 2 */
+#define FW_SHOWN_STOPPED 2                      /* states: a stopped loop with a recording */
+#define FW_SHOWN_PLAYING 3
+#define FW_SHOWN_HIDDEN 0x7F
+#define FW_RGB565_GREEN 0x07E0
+#define FW_RGB565_RING_BACK 0x39E7
+
+void fw_loop_display(unsigned t);               /* updates the main screen's loop t (screen tick) */
+void fw_loop_draw(void);
+/* 1 if `m` differs from what loop t's ring shows (then remembered as shown). */
+int fw_loop_shown_changed(const fw_loop_shown *m, unsigned t);
 
 /* --- Pictures ----------------------------------------------------------------------------------- */
 

@@ -23,6 +23,11 @@ static inline bool mods_on(unsigned rows)
    recording keeps its drums (`pattern`, `on`: what its record had before the save). */
 void drums_keep_loop(unsigned t, unsigned pattern, unsigned on);
 
+/* The drums keep their beat: a recording starts at its bar line (from the recording engine). */
+void drum_grid_rec_started(unsigned t);
+/* Loop t waits for the next bar line to start playing. */
+bool drum_grid_play_waiting(unsigned t);
+
 /* SPLIT: INHERIT DRUMS, where a memory slot is loaded: loop t's record comes from the slot. */
 uint64_t mods_slot_load_track(int slot, unsigned t, uint32_t r2, uint32_t r3);
 

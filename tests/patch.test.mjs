@@ -119,6 +119,16 @@ const HOOKS = [
   "mods_split_rec_start",
   "mods_boot_end",
   "mods_part_load",
+  "mods_rec_arm",
+  "mods_detect",
+  "mods_play_alone",
+  "mods_play_wait",
+  "mods_bar_line",
+  "mods_split_play",
+  "mods_event_play",
+  "mods_ctrl_play",
+  "mods_loop_display",
+  "mods_beat",
 ];
 const SYM = HOOKS.map((name, i) => `${(MODS_BASE + 8 * i).toString(16).padStart(8, "0")} T ${name}`).join("\n");
 
