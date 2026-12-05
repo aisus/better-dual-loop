@@ -4,7 +4,8 @@ import { ref, shallowRef } from "vue";
 import { startDownload } from "../download";
 import { type LineKind, useConsole } from "./console";
 
-type AddLine = (text: string, kind?: LineKind) => (text: string, kind?: LineKind) => void;
+// A console line added: the function returned changes it in place.
+export type AddLine = (text: string, kind?: LineKind) => (text: string, kind?: LineKind) => void;
 
 // `convert` gives the result for the user's file, or throws why it can't be used.
 export function useConverter(convert: (file: File, line: AddLine) => Promise<{ name: string; blob: Blob }>) {

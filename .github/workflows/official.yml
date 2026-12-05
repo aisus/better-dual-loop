@@ -1,0 +1,44 @@
+# Weekly, and by hand from the Actions tab: NUX's zips still download from NUX's links and are
+# still the files firmware/SHA256SUMS lists (make fetch-official), and NUX's product page names the
+# official firmware release.json builds on and no other version. A failure is the sign to look for
+# a new official firmware (docs/porting.md). While a port is underway (release.json's
+# newer_official) the page must name the newer one instead, and the old zips are not checked.
+# GitHub turns scheduled workflows off after 60 days without activity in a public repository: the
+# Actions tab turns this one back on.
+# Actions are pinned to commits, the comments name their versions.
+name: Official firmware
+
+on:
+  schedule:
+    - cron: "17 5 * * 1" # Mondays at 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # No cache: each file from NUX's server, checked against its line in firmware/SHA256SUMS.
+      - run: |
+          if [ "$(node -p 'require("./release.json").newer_official')" = null ]; then
+            make fetch-official
+          else
+            echo "A port is underway (release.json's newer_official): the old zips are not checked"
+          fi
+      # The versions in the names of the page's zips and in its links' text ("Firmware V2.2.0").
+      # NUX may leave an old zip on its server, so this is the check that sees a new release.
+      - if: ${{ !cancelled() }}
+        run: |
+          curl --fail --location --retry 3 --silent --show-error --output "$RUNNER_TEMP/page.html" \
+            https://nuxaudio.com/product/dualloopstereo/
+          found=$(grep -oiE 'NUX_DualLoopStereo_FW_V[0-9.]+_|Firmware V[0-9]+(\.[0-9]+)*' "$RUNNER_TEMP/page.html" \
+            | grep -oE '[0-9]+(\.[0-9]+)*' | sort -u | paste -sd ' ')
+          expected=$(node -p 'const r = require("./release.json"); (r.newer_official ?? r.official).slice(1)')
+          echo "Firmware versions on NUX's page: ${found:-none}, expected: $expected"
+          if [ "$found" != "$expected" ]; then
+            echo "::error::NUX's page should name firmware V$expected alone, it names ${found:-none}: see docs/porting.md"
+            exit 1
+          fi

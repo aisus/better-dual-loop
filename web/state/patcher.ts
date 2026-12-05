@@ -1,8 +1,9 @@
 // The patcher's state.
-import { loadFiles, patchFile } from "../patcher.js";
+import { loadFiles, patchFile } from "../patcher.ts";
 import { useConverter } from "./converter";
+import type { Files } from "../../lib/patch/index.ts";
 
-let files: Record<string, Uint8Array>;
+let files: Files;
 
 export const patcher = useConverter((file, line) => patchFile(file, files, line));
 const { line, clear, asking } = patcher;

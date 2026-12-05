@@ -1,0 +1,89 @@
+# The form for bug reports. Blank issues stay available for ideas and questions: GitHub keeps them
+# while no config.yml turns them off.
+name: Bug report
+description: A problem with the pedal or the page.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version on the pedal
+      description: >-
+        The line under Better Dual Loop on the boot screen, also in the MODS page's title bar. Without the mod, the
+        version at the bottom of the boot screen.
+      placeholder: V2.2.0-MOD1.4
+    validations:
+      required: true
+  - type: dropdown
+    id: loop-mode
+    attributes:
+      label: Loop mode
+      description: Set with the LOOP MODE button.
+      options:
+        - A+B SYNC
+        - A/B SPLIT
+        - GIG
+  - type: dropdown
+    id: rec-mode
+    attributes:
+      label: REC MODE
+      description: In the settings menu.
+      options:
+        - INSTANT
+        - DETECT
+        - PRE-BEAT
+  - type: dropdown
+    id: stop-mode
+    attributes:
+      label: STOP MODE
+      description: In the settings menu.
+      options:
+        - IMMEDIATE
+        - ONE SHOT
+        - LOOP END
+        - FADE OUT
+  - type: input
+    id: mods
+    attributes:
+      label: MODS rows switched on
+      description: From the MODS page of the settings menu, or none.
+      placeholder: "DRUMS ON STOP, SYNC: FS PER LOOP"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: What you did, in order, and anything plugged into the pedal (an external footswitch, MIDI, USB).
+      placeholder: |-
+        1. Record a loop on footswitch 1 with the drums on.
+        2. Double press footswitch 1 to stop the loop.
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: What the pedal or the page did, with any message it showed. A photo or a recording can be attached.
+      placeholder: The drums stop with the loop.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      placeholder: The drums keep playing (DRUMS ON STOP is on).
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      description: For a problem with the page.
+      placeholder: Chrome 153 on Windows 11
+  - type: textarea
+    id: console
+    attributes:
+      label: Browser console
+      description: >-
+        For a problem with the page. The red line in the browser's console (F12, then Console), if there is one.
+      placeholder: "Uncaught TypeError: Cannot read properties of undefined (reading 'length')"
+      render: text

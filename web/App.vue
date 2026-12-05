@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, watch } from "vue";
 import AppFooter from "./components/AppFooter.vue";
+import NewerOfficial from "./components/NewerOfficial.vue";
 import DrumPage from "./pages/DrumPage.vue";
 import HomePage from "./pages/HomePage.vue";
 import MidiPage from "./pages/MidiPage.vue";
@@ -24,6 +25,7 @@ watch(page, async () => {
 
 <template>
   <main>
+    <NewerOfficial />
     <component :is="page.component" />
     <AppFooter />
   </main>

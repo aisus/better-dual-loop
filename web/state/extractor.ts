@@ -1,5 +1,5 @@
 // The MIDI extractor's state.
-import { extractFile } from "../extractor.js";
+import { extractFile } from "../extractor.ts";
 import { useConverter } from "./converter";
 
 export const extractor = useConverter(extractFile);

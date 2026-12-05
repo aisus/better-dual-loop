@@ -24,6 +24,7 @@ onUpdated(toEnd);
   list-style: none;
   padding: 0;
   font: var(--small) / 1.5 var(--mono);
+  font-size-adjust: var(--console-ch);
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
