@@ -49,12 +49,9 @@ a {
   gap: 0.4rem;
   min-width: 4.6rem;
   color: var(--ink);
-  /* Printed on the body: wide square capitals, as near as installed fonts get. */
+  /* Printed on the body: square capitals, in Barlow (bundled, main.ts), a DIN like the pedal's print. */
   font:
-    600 0.85rem/1.1 Eurostile,
-    Bahnschrift,
-    "DIN Alternate",
-    system-ui,
+    600 0.85rem/1.1 Barlow,
     sans-serif;
   letter-spacing: 0.06em;
   text-align: center;

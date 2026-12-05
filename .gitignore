@@ -1,6 +1,16 @@
-# Build outputs (make, npm run build), dependencies (npm ci) and patched images
+# Build outputs (make, npm run build): the blob, the site, unpacked images, Ghidra projects,
+# decompiles, renders. Dependencies (npm ci).
 node_modules/
 build/
+
+# NUX's files (copyrighted, never committed: only firmware/SHA256SUMS) and images built from them
+firmware/official
+firmware/patched
 *.bin
 *.zip
+*.exe
+*.pdf
 
+# Local setup
+env.local
+CLAUDE.local.md

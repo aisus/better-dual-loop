@@ -20,7 +20,7 @@ The author does not claim the expertise in embedded software and reverse enginee
   <img src="web/screens/mods.png" width="49%" alt="The MODS page: DRUMS ON STOP switched on, SPLIT: INHERIT DRUMS off, STRENGTH +1 dimmed under it, a scroll bar on the right">
 </p>
 
-Switches on the new MODS page of the settings menu (V2.2.0-MOD1.3), all off by default. Off, the pedal behaves like the official firmware, apart from the [always-on changes](#always-on).
+Switches on the new MODS page of the settings menu, all off by default. Off, the pedal behaves like the official firmware, apart from the [always-on changes](#always-on).
 
 | Switch | Off (stock) | On |
 |---|---|---|
@@ -69,49 +69,41 @@ Everything runs in the browser, nothing is uploaded. Flashing is tested on Windo
 
 ## How it works
 
-The page runs the patch (`patch/`) on your file:
+The page runs the patch (`lib/patch/`, with every change in `mod/hooks.ts`) on your file:
 
 1. It checks that the file is the official V2.2.0 image, by its SHA-256.
-2. It adds our code, compiled from `mods/`, after NUX's code, and routes these firmware calls through it:
-   - The settings menu's drawing, knobs and buttons: adds the MODS tile and page, passes the rest on.
-   - The 11 places where stopping a loop also stops the drums (DRUMS ON STOP).
-   - Saving a loop's drum settings, and the drum page's DRUM 1/2 tab: passes the drums to loops not recorded yet (SPLIT: INHERIT DRUMS, with the +1 steps), keeps recorded loops' drums while all loops are stopped (DRUMS ON STOP). Loading a memory slot clears the empty loops' own choices.
-   - Restarting the drums when a loop starts while the other is stopped: in A+B mode, as that loop last played (DRUMS ON STOP).
-   - Saving a memory slot: each loop's drum on/off from its own settings, not from the drums playing (SPLIT: INHERIT DRUMS in A/B mode, or DRUMS ON STOP).
-   - Footswitches 1 and 2 in A+B mode, and the footswitch LEDs (SYNC: FS PER LOOP).
-   - Recordings starting at a bar line or, in A/B mode, at once: sets the first beat, the active loop and its drums (always on).
-   - Starting a loop while the other is stopped, with the drums playing (REC, PRE-BEAT's count-in, DETECT's first note, PLAY in either mode, CTRL): keeps the drum clock running and starts the loop and the drum pattern's first bar on the nearest beat, the loop's ring and LED blinking while it waits (always on).
-   - Every start: reads `NML-3DLS/DRUM/PATTERNS.BIN`, checks each pattern and writes `STATUS.TXT` next to it. The drum clock then takes a pattern from the file over the stock one.
-   - The memory slot dialog's colours: red for delete.
-3. It adds our pictures (`images/`) for the MODS tile and page, and stacks the release lines under the NUX logo on the boot screen.
+2. It adds our code, compiled from `mod/src/`, after NUX's code, and routes some of the firmware's calls through it: the settings menu (for the MODS page), the places where a loop starts or stops and the drums follow, saving and loading memory slots, the footswitches in A+B mode, the memory slot dialog's colours, and reading the drum patterns file at every start.
+3. It adds our pictures (`mod/images/`) for the MODS tile and page, and stacks the release lines under the NUX logo on the boot screen.
 4. It updates the image's sizes and checksums, and moves the space kept for a custom boot GIF past the added pictures.
 5. It checks that the result is exactly the image tested on the pedal, by its SHA-256.
 
 The patched image is written only to the firmware area. The bootloader's update mode, which the official updater uses, is not changed, so the official firmware can always be flashed back.
 
-Every change, with its firmware address and a comment: [`patch/mods.js`](patch/mods.js).
+What each mod changes, where in the firmware and how: the top comment of its C file ([the list](docs/README.md#the-mods)). Every change as the patch makes it, with its firmware address and a comment: [`mod/hooks.ts`](mod/hooks.ts).
 
 ## Repository
 
 | Path | Contents |
 |---|---|
-| `web/` | The page, a Vue app: `pages/` and `components/` (TypeScript), `state/` (what they show), `patcher.js`, `extractor.js` and `zip.js` (your file in and out) |
-| `drum/` | Drum patterns: the file the pedal reads (`patterns.js`), MIDI in and out (`midi.js`), the styles, the pedal's drive, the stock patterns from NUX's firmware (`stock.js`) |
-| `patch/` | The patch the page runs: the firmware's file format, and every change (`mods.js`) |
-| `mods/` | The C source of the added code. `fw.h` and `firmware.ld` name the firmware functions and data it uses |
-| `images/` | The added pictures, as they go into the firmware (BMP) |
+| `mod/` | What runs on the pedal: the C source of the added code (`src/`, where `fw.h` declares the firmware functions and data it uses), every change to NUX's code (`hooks.ts`), and the added pictures as they go into the firmware (`images/`) |
+| `firmware/` | `v2.2.0/symbols.ld`, the address of every firmware function and variable we have named, and `SHA256SUMS` of NUX's files (which are never part of the repository) |
+| `lib/` | The code the page and the tools share: the patch (`patch/`: the firmware's file format, adding code and pictures), drum patterns (`drum/`: the file the pedal reads, MIDI in and out, the styles, the stock patterns from NUX's firmware) and `zip.ts` (your file in and out) |
+| `web/` | The page, a Vue app: `pages/` and `components/`, `state/` (what they show), `drum/` (the pedal's drive, the drum page's colours), `patcher.ts` and `extractor.ts` |
+| `tools/` | Command-line tools for development: images for pedal tests, unpacking NUX's image, the pictures, Ghidra scripts |
+| `docs/` | How the firmware works, as far as the mods need it, and how to build, test and release mods |
+| `tests/` | `unit/` without NUX's files, `official/` on NUX's files (skipped without them), `page/` the page in a browser |
 | `release.json` | The version and SHA-256 checksums: official input, our compiled code, output |
-| `tests/` | Tests on synthetic data, no NUX firmware needed |
 
-Run `npm ci` first (Node 22.13+). Then:
-- `npm test` runs the tests
-- `npm run lint` runs ESLint and Prettier (`npm run format` fixes the formatting)
-- `npm run build` checks the types and builds the page into `build/site/`, as one readable script (run `make` first)
+Setting up (Node 24.4+, the Arm GNU Toolchain, NUX's files for some tests): [CONTRIBUTING.md](CONTRIBUTING.md#setup). Then:
+- `make blob` compiles `mod/src/` into `build/mods/`. The deploy builds it the same way and stops if its SHA-256 differs from `release.json`.
+- `make test` runs the tests
+- `make lint` runs ESLint, Prettier and the leak check (`npm run format` fixes the formatting)
+- `npm run build` checks the types and builds the page into `build/site/`, as one readable script (after `make blob`)
 - `npm run dev` serves the page on <http://localhost:8000/>, reloading on changes
 
-`make` compiles `mods/` with the [Arm GNU Toolchain 14.2.rel1](https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads) (`make TOOLCHAIN=<its folder>` if it is not on the PATH). The deploy builds it the same way and stops if its SHA-256 differs from `release.json`.
+`make` alone lists the other commands. To work on the mods or the firmware, read [the docs](docs/README.md).
 
-The pictures use the [Open Sans](https://fonts.google.com/specimen/Open+Sans) typeface.
+The pictures and the pedal's screen on the page use the [Open Sans](https://fonts.google.com/specimen/Open+Sans) typeface, the pedal's buttons on the page [Barlow](https://github.com/jpt/barlow), the rest of the page [Fira Code](https://github.com/tonsky/FiraCode), all under the SIL Open Font License.
 
 ## Support
 

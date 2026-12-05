@@ -1,11 +1,13 @@
 {
   "extends": "@vue/tsconfig/tsconfig.dom.json",
-  "include": ["web/**/*.ts", "web/**/*.vue"],
+  "include": ["web/**/*.ts", "web/**/*.vue", "lib/**/*.ts", "mod/**/*.ts", "tools/**/*.ts", "tests/**/*.ts", "*.ts"],
   "compilerOptions": {
-    "allowJs": true,
+    "erasableSyntaxOnly": true,
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "resolveJsonModule": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "types": ["vite/client"]
+    "types": ["vite/client", "node"]
   }
 }

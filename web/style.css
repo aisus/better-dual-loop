@@ -1,7 +1,7 @@
 /* Always dark: the pedal's yellow body and dark screen sit best on it. Three text sizes beside the
    pedal (--big, 1rem, --small; the pedal has its own), two text colours; yellow is the pedal, teal the
    next thing to do and a switch that is on. Space groups things, not lines. The drum cells have the
-   pedal's own colours (drum/colours.js). Capitals only for names as the pedal shows them. */
+   pedal's own colours (drum/colours.ts). Capitals only for names as the pedal shows them. */
 :root {
   color-scheme: dark;
   --ground: #171716;
@@ -19,7 +19,14 @@
   --light-red: #ff3b30; /* the same, red */
   --big: 1.75rem;
   --small: 0.9rem;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Fira Code beside the pedal, sized by its characters' width (bundled, main.ts, so every system
+     shows the same lines): at 0.47 em the text's lines are as long as they were in the systems'
+     proportional fonts. The console's lines (.log, .hint, .key) take 0.55 em, so the screen still
+     holds its 44 columns. The pedal's screen is in Open Sans, as the mod's pictures (PageLayout.vue),
+     its buttons in Barlow (PedalButtons.vue). */
+  --mono: "Fira Code Variable", ui-monospace, monospace;
+  --text-ch: ch-width 0.47;
+  --console-ch: ch-width 0.55;
 }
 * {
   box-sizing: border-box;
@@ -34,12 +41,11 @@ html {
 body {
   margin: 0;
   color: var(--fg);
-  font:
-    1rem/1.5 system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
+  font: 1rem/1.5 var(--mono);
+  font-size-adjust: var(--text-ch);
+  font-feature-settings:
+    "calt" 0,
+    "liga" 0; /* text as typed: no -> arrows, no 0x ligatures */
 }
 main {
   max-width: 72rem;
@@ -85,7 +91,7 @@ button {
   border-radius: 3px;
 }
 code {
-  font: 0.92em var(--mono);
+  font: inherit;
 }
 /* Names in a text (files, the updater's labels, the pedal's) stay on one line. */
 code,
@@ -107,6 +113,7 @@ em,
 .hint {
   color: var(--muted);
   font: var(--small) / 1.6 var(--mono);
+  font-size-adjust: var(--console-ch);
 }
 /* An action: a bar along the screen's bottom, in the console's columns; lit: the next thing to do. */
 .key {
@@ -118,6 +125,7 @@ em,
   background: var(--fill);
   color: var(--muted);
   font: var(--small) / 1.6 var(--mono);
+  font-size-adjust: var(--console-ch);
   text-align: left;
   text-decoration: none;
 }

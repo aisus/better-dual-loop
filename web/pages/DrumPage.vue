@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { DRUM_MAP } from "../../drum/midi.js";
+import { DRUM_MAP } from "../../lib/drum/midi.ts";
 import CellGrid from "../components/CellGrid.vue";
 import CellPanel from "../components/CellPanel.vue";
 import ConsoleLog from "../components/ConsoleLog.vue";

@@ -2,8 +2,8 @@
 // A part as a small drum roll: a row per note it uses, a column per 16th. `lost`: hits of its clip that
 // the kit has no sound for, in rows of their own, by number.
 import { computed, onMounted, onUnmounted, ref, useTemplateRef } from "vue";
-import { mapNumber, noteLabel } from "../../drum/midi.js";
-import { TICKS } from "../../drum/patterns.js";
+import { mapNumber, noteLabel } from "../../lib/drum/midi.ts";
+import { TICKS } from "../../lib/drum/patterns.ts";
 import { type Hit, type Part, bright } from "../state/drums";
 
 const props = defineProps<{ part: Part; lost: Hit[] }>();

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // The style picker and the selected style's 4 x 4 cells. Empty until the pedal is connected.
 import { computed, ref } from "vue";
-import { PARTS } from "../../drum/patterns.js";
-import { cellName } from "../../drum/styles.js";
+import { PARTS } from "../../lib/drum/patterns.ts";
+import { cellName } from "../../lib/drum/styles.ts";
 import {
   type Meter,
   bright,

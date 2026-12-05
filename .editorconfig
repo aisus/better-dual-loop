@@ -1,0 +1,21 @@
+# What editors should keep. Prettier formats the TypeScript, Vue, JSON and YAML (.prettierrc.json,
+# 120 columns). Markdown is wrapped by hand at 100 (CONTRIBUTING.md). C, the linker scripts and the
+# Ghidra scripts are indented by 4.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.md]
+max_line_length = 100
+
+[*.{c,h,ld,java}]
+indent_size = 4
+
+[Makefile]
+indent_style = tab

@@ -1,6 +1,7 @@
 {
   "version": "V2.2.0-MOD1.4",
   "official": "V2.2.0",
+  "newer_official": null,
   "input_sha256": "996a3fe71687ed85ba7b50e7484efcad4b3fc7d7208bb33d60509933ea3e94fa",
   "mods_sha256": "eefeb83bbc92d333ec9e4cbe58e4747a9fdf6d79696087510d3ad4066336b671",
   "output_sha256": "ecbd1bfc68450f768d4e344d29e083e08c1e579ee679c5d84b973a3f709c58e2"

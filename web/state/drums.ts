@@ -1,10 +1,10 @@
 // The drum patterns' state: the user's parts per style and cell, from MIDI files, saved to the
-// pedal's drive as PATTERNS.BIN (drum/patterns.js), checked against the pedal's STATUS.TXT. It stays
+// pedal's drive as PATTERNS.BIN (lib/drum/patterns.ts), checked against the pedal's STATUS.TXT. It stays
 // while another page is shown.
 import { computed, markRaw, reactive, ref, shallowRef, watch } from "vue";
-import { brightColour, cellColour } from "../../drum/colours.js";
-import { canConnect, connect, isThere, readDrive, writeDrive } from "../../drum/drive.js";
-import { clipFromPart, partFromMidi, readMidi } from "../../drum/midi.js";
+import { brightColour, cellColour } from "../drum/colours.ts";
+import { canConnect, connect, isThere, readDrive, writeDrive } from "../drum/drive.ts";
+import { clipFromPart, partFromMidi, readMidi } from "../../lib/drum/midi.ts";
 import {
   MIN_ROOM,
   PARTS,
@@ -14,8 +14,8 @@ import {
   parseStatus,
   readPatterns,
   writePatterns,
-} from "../../drum/patterns.js";
-import { STYLES, STYLE_LIST, cellName, clipName, stockPart } from "../../drum/styles.js";
+} from "../../lib/drum/patterns.ts";
+import { STYLES, STYLE_LIST, cellName, clipName, stockPart } from "../../lib/drum/styles.ts";
 import { startDownload } from "../download";
 import { useConsole } from "./console";
 
@@ -27,7 +27,7 @@ export interface Hit {
   vel: number;
 }
 
-// A part as the pedal plays it (drum/patterns.js).
+// A part as the pedal plays it (lib/drum/patterns.ts).
 export interface Part {
   tempo: number;
   meter: Meter;
@@ -306,8 +306,8 @@ async function look(anew: boolean) {
   looking = true;
   try {
     await inTurn(async () => {
-      const gone = !(await isThere(root.value));
-      if (!gone && (anew || !there.value)) update(await readDrive(root.value), !there.value);
+      const gone = !(await isThere(root.value!));
+      if (!gone && (anew || !there.value)) update(await readDrive(root.value!), !there.value);
       if (gone) away();
       else there.value = true;
       denied.value = false;
@@ -322,7 +322,7 @@ async function look(anew: boolean) {
 setInterval(() => look(false), LOOK_EVERY);
 document.addEventListener("visibilitychange", () => look(true));
 
-function fileBytes(): Uint8Array | null {
+function fileBytes(): Uint8Array<ArrayBuffer> | null {
   const entries = [...parts.entries()]
     .map(([k, v]) => {
       const [m, s, part] = parseKey(k);
@@ -366,7 +366,7 @@ export async function save() {
   if (!canSave(bytes)) return;
   await inTurn(async () => {
     try {
-      await writeDrive(root.value, bytes);
+      await writeDrive(root.value!, bytes);
     } catch (e) {
       log(`Could not save: ${reason(e)}.`, "error");
       return;

@@ -159,6 +159,9 @@ h1 {
   grid-template-rows: 1fr auto;
   gap: 1rem;
   padding: 1.6rem var(--gutter) 1.3rem;
+  font-family: "Open Sans Variable", system-ui, sans-serif;
+  font-size-adjust: none;
+  font-feature-settings: normal;
   filter: url(#halo);
 }
 .filters {
